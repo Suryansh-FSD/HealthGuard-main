@@ -5,35 +5,9 @@ import {
   enhanceResponseWithSafety
 } from './safetyGuardrails'
 import type { ChatContext, ChatMessage } from './types/chat'
+import { loadKnowledgeBase, knowledgeForCategory, type KnowledgeBase } from './knowledgeBase'
 
 export type { ChatContext, ChatMessage }
-
-// Pregnancy knowledge base for RAG
-const PREGNANCY_KNOWLEDGE_BASE = {
-  "nutrition": {
-    "week_1_12": "Focus on folic acid (400-800mcg daily), iron-rich foods, and avoiding raw fish, unpasteurized dairy, and high-mercury fish. Eat small, frequent meals to manage nausea.",
-    "week_13_27": "Increase calorie intake by about 300-350 calories per day. Continue with iron, add calcium and Vitamin D. Focus on whole grains, lean proteins, fruits, and vegetables.",
-    "week_28_40": "Increase calorie intake by about 450-500 calories per day. Ensure adequate fiber to prevent constipation. Continue all essential nutrients. Stay hydrated.",
-    "general": "A balanced diet rich in fruits, vegetables, lean proteins, and whole grains is crucial throughout pregnancy. Stay hydrated. Consult your doctor for personalized dietary advice."
-  },
-  "back_pain": {
-    "causes": "Back pain in pregnancy is common due to hormonal changes (relaxin), weight gain, shift in center of gravity, and postural changes.",
-    "relief": "Gentle exercises (prenatal yoga, swimming), good posture, supportive shoes, heat/cold packs, massage, and a supportive mattress can help. Avoid heavy lifting. Consult a doctor if severe.",
-    "emergency": "Severe, sudden back pain, especially with fever, vaginal bleeding, or contractions, could indicate a serious issue. Seek immediate medical attention."
-  },
-  "hospital_timing": {
-    "contractions": "Go to the hospital when contractions are regular, strong, and about 5 minutes apart, lasting for 60 seconds, for at least an hour (5-1-1 rule).",
-    "water_break": "Go to the hospital immediately if your water breaks, even without contractions, to check for infection risk.",
-    "bleeding": "Any significant vaginal bleeding should prompt an immediate hospital visit.",
-    "other_concerns": "Reduced fetal movement, severe headache, vision changes, sudden swelling, or any other concerning symptoms warrant a call to your doctor or hospital."
-  },
-  "safe_exercises": {
-    "general": "Most moderate exercises are safe during pregnancy if you were active before. Walking, swimming, prenatal yoga, cycling (stationary), and light strength training are good options.",
-    "avoid": "Avoid activities with a high risk of falling, contact sports, exercises involving lying flat on your back after the first trimester, and scuba diving. Listen to your body and avoid overheating.",
-    "benefits": "Exercise can reduce back pain, improve sleep, boost mood, and prepare your body for labor."
-  },
-  "general_advice": "Always consult your healthcare provider for personalized medical advice. This AI provides general information and should not replace professional medical consultation."
-}
 
 // Doctor consultation keywords
 const DOCTOR_KEYWORDS = [
@@ -46,10 +20,10 @@ const DOCTOR_KEYWORDS = [
 
 class PregnancyChatAgent {
   private genAI: GoogleGenerativeAI | null = null
-  private knowledgeBase: typeof PREGNANCY_KNOWLEDGE_BASE
+  private knowledgeBase: KnowledgeBase
 
   constructor() {
-    this.knowledgeBase = PREGNANCY_KNOWLEDGE_BASE
+    this.knowledgeBase = loadKnowledgeBase()
   }
 
   private getModel(systemInstruction: string) {
@@ -89,44 +63,30 @@ class PregnancyChatAgent {
 
   // Retrieve relevant knowledge based on query
   private retrieveKnowledge(query: string, pregnancyWeek?: number): string {
-    let relevantInfo: string[] = []
+    const relevantInfo: string[] = []
     const lowerQuery = query.toLowerCase()
+    const addCategory = (category: keyof KnowledgeBase) => {
+      relevantInfo.push(...knowledgeForCategory(this.knowledgeBase, category, pregnancyWeek))
+    }
 
-    // Prioritize week-specific nutrition advice
     if (lowerQuery.includes("eat") || lowerQuery.includes("nutrition") || lowerQuery.includes("diet")) {
-      if (pregnancyWeek !== undefined) {
-        if (pregnancyWeek >= 1 && pregnancyWeek <= 12) {
-          relevantInfo.push(this.knowledgeBase.nutrition.week_1_12)
-        } else if (pregnancyWeek >= 13 && pregnancyWeek <= 27) {
-          relevantInfo.push(this.knowledgeBase.nutrition.week_13_27)
-        } else if (pregnancyWeek >= 28 && pregnancyWeek <= 40) {
-          relevantInfo.push(this.knowledgeBase.nutrition.week_28_40)
-        }
-      }
-      relevantInfo.push(this.knowledgeBase.nutrition.general)
+      addCategory('nutrition')
     }
 
     if (lowerQuery.includes("back pain")) {
-      relevantInfo.push(this.knowledgeBase.back_pain.causes)
-      relevantInfo.push(this.knowledgeBase.back_pain.relief)
-      relevantInfo.push(this.knowledgeBase.back_pain.emergency)
+      addCategory('back_pain')
     }
 
     if (lowerQuery.includes("hospital") || lowerQuery.includes("labor") || lowerQuery.includes("contractions") || lowerQuery.includes("water break")) {
-      relevantInfo.push(this.knowledgeBase.hospital_timing.contractions)
-      relevantInfo.push(this.knowledgeBase.hospital_timing.water_break)
-      relevantInfo.push(this.knowledgeBase.hospital_timing.bleeding)
-      relevantInfo.push(this.knowledgeBase.hospital_timing.other_concerns)
+      addCategory('hospital_timing')
     }
 
     if (lowerQuery.includes("exercise") || lowerQuery.includes("workout")) {
-      relevantInfo.push(this.knowledgeBase.safe_exercises.general)
-      relevantInfo.push(this.knowledgeBase.safe_exercises.avoid)
-      relevantInfo.push(this.knowledgeBase.safe_exercises.benefits)
+      addCategory('safe_exercises')
     }
 
     // Add general advice always
-    relevantInfo.push(this.knowledgeBase.general_advice)
+    addCategory('general_advice')
 
     return relevantInfo.join("\n\n")
   }
@@ -304,3 +264,4 @@ export const pregnancyChatAgent = new PregnancyChatAgent()
 export function detectEmergency(message: string): boolean {
   return checkSafety(message).isEmergency
 }
+

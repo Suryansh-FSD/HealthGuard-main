@@ -1,0 +1,26 @@
+[
+  {
+    "id": "safe_exercises.general",
+    "category": "safe_exercises",
+    "weekRange": null,
+    "content": "Most moderate exercises are safe during pregnancy if you were active before. Walking, swimming, prenatal yoga, cycling (stationary), and light strength training are good options.",
+    "sources": [],
+    "lastReviewed": null
+  },
+  {
+    "id": "safe_exercises.avoid",
+    "category": "safe_exercises",
+    "weekRange": null,
+    "content": "Avoid activities with a high risk of falling, contact sports, exercises involving lying flat on your back after the first trimester, and scuba diving. Listen to your body and avoid overheating.",
+    "sources": [],
+    "lastReviewed": null
+  },
+  {
+    "id": "safe_exercises.benefits",
+    "category": "safe_exercises",
+    "weekRange": null,
+    "content": "Exercise can reduce back pain, improve sleep, boost mood, and prepare your body for labor.",
+    "sources": [],
+    "lastReviewed": null
+  }
+]

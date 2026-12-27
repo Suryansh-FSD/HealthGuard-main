@@ -1,0 +1,60 @@
+[
+  {
+    "id": "nutrition.week_1_12",
+    "category": "nutrition",
+    "weekRange": [
+      1,
+      12
+    ],
+    "content": "Focus on folic acid (400-800mcg daily), iron-rich foods, and avoiding raw fish, unpasteurized dairy, and high-mercury fish. Eat small, frequent meals to manage nausea.",
+    "sources": [
+      {
+        "name": "NHS — Vitamins, supplements and nutrition in pregnancy",
+        "url": "https://www.nhs.uk/pregnancy/keeping-well/pregnancy-vitamins-and-supplements/"
+      },
+      {
+        "name": "NHS — Foods to avoid in pregnancy",
+        "url": "https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/"
+      },
+      {
+        "name": "NHS — Vomiting and morning sickness",
+        "url": "https://www.nhs.uk/pregnancy/common-symptoms/vomiting-and-morning-sickness/"
+      },
+      {
+        "name": "NHS — Have a healthy diet in pregnancy",
+        "url": "https://www.nhs.uk/pregnancy/keeping-well/have-a-healthy-diet/"
+      }
+    ],
+    "lastReviewed": null
+  },
+  {
+    "id": "nutrition.week_13_27",
+    "category": "nutrition",
+    "weekRange": [
+      13,
+      27
+    ],
+    "content": "Increase calorie intake by about 300-350 calories per day. Continue with iron, add calcium and Vitamin D. Focus on whole grains, lean proteins, fruits, and vegetables.",
+    "sources": [],
+    "lastReviewed": null
+  },
+  {
+    "id": "nutrition.week_28_40",
+    "category": "nutrition",
+    "weekRange": [
+      28,
+      40
+    ],
+    "content": "Increase calorie intake by about 450-500 calories per day. Ensure adequate fiber to prevent constipation. Continue all essential nutrients. Stay hydrated.",
+    "sources": [],
+    "lastReviewed": null
+  },
+  {
+    "id": "nutrition.general",
+    "category": "nutrition",
+    "weekRange": null,
+    "content": "A balanced diet rich in fruits, vegetables, lean proteins, and whole grains is crucial throughout pregnancy. Stay hydrated. Consult your doctor for personalized dietary advice.",
+    "sources": [],
+    "lastReviewed": null
+  }
+]

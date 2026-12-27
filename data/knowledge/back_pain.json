@@ -1,0 +1,26 @@
+[
+  {
+    "id": "back_pain.causes",
+    "category": "back_pain",
+    "weekRange": null,
+    "content": "Back pain in pregnancy is common due to hormonal changes (relaxin), weight gain, shift in center of gravity, and postural changes.",
+    "sources": [],
+    "lastReviewed": null
+  },
+  {
+    "id": "back_pain.relief",
+    "category": "back_pain",
+    "weekRange": null,
+    "content": "Gentle exercises (prenatal yoga, swimming), good posture, supportive shoes, heat/cold packs, massage, and a supportive mattress can help. Avoid heavy lifting. Consult a doctor if severe.",
+    "sources": [],
+    "lastReviewed": null
+  },
+  {
+    "id": "back_pain.emergency",
+    "category": "back_pain",
+    "weekRange": null,
+    "content": "Severe, sudden back pain, especially with fever, vaginal bleeding, or contractions, could indicate a serious issue. Seek immediate medical attention.",
+    "sources": [],
+    "lastReviewed": null
+  }
+]

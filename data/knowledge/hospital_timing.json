@@ -1,0 +1,34 @@
+[
+  {
+    "id": "hospital_timing.contractions",
+    "category": "hospital_timing",
+    "weekRange": null,
+    "content": "Go to the hospital when contractions are regular, strong, and about 5 minutes apart, lasting for 60 seconds, for at least an hour (5-1-1 rule).",
+    "sources": [],
+    "lastReviewed": null
+  },
+  {
+    "id": "hospital_timing.water_break",
+    "category": "hospital_timing",
+    "weekRange": null,
+    "content": "Go to the hospital immediately if your water breaks, even without contractions, to check for infection risk.",
+    "sources": [],
+    "lastReviewed": null
+  },
+  {
+    "id": "hospital_timing.bleeding",
+    "category": "hospital_timing",
+    "weekRange": null,
+    "content": "Any significant vaginal bleeding should prompt an immediate hospital visit.",
+    "sources": [],
+    "lastReviewed": null
+  },
+  {
+    "id": "hospital_timing.other_concerns",
+    "category": "hospital_timing",
+    "weekRange": null,
+    "content": "Reduced fetal movement, severe headache, vision changes, sudden swelling, or any other concerning symptoms warrant a call to your doctor or hospital.",
+    "sources": [],
+    "lastReviewed": null
+  }
+]
