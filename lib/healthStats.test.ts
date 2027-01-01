@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest'
 import {
   buildChartData,
   buildVitalSignsCsv,
+  escapeCsvCell,
   filterAndSortVitalSigns,
   formatBloodPressureValue,
   formatDashboardStatValue,
+  formatShortDate,
   getLatestDashboardReading,
+  getStatusDisplay,
   type VitalSignRecord,
 } from './healthStats'
 
@@ -225,5 +228,68 @@ describe('formatting and latest reading helpers', () => {
     expect(formatBloodPressureValue(132, null)).toBe('132/—')
     expect(formatDashboardStatValue('blood-pressure', { value: 132, diastolic: null })).toBe('132/—')
     expect(formatDashboardStatValue('weight', { value: 68.4, diastolic: null })).toBe('68.4')
+  })
+
+  it('formats short dates deterministically in UTC and returns empty string for invalid timestamps', () => {
+    expect(formatShortDate('2026-06-30T23:30:00.000Z', 'month-day')).toBe('Jun 30')
+    expect(formatShortDate('2026-06-30T23:30:00.000Z', 'weekday')).toBe('Tue')
+    expect(formatShortDate('not-a-date')).toBe('')
+  })
+
+  it('maps all vital sign statuses to display styles and text', () => {
+    expect(getStatusDisplay('normal')).toEqual({ color: 'text-success', text: 'Normal' })
+    expect(getStatusDisplay('elevated')).toEqual({ color: 'text-warning', text: 'Elevated' })
+    expect(getStatusDisplay('high')).toEqual({ color: 'text-error', text: 'High' })
+    expect(getStatusDisplay('low')).toEqual({ color: 'text-warning', text: 'Low' })
+    expect(getStatusDisplay('critical')).toEqual({ color: 'text-error', text: 'Critical' })
+    expect(getStatusDisplay('unexpected')).toEqual({ color: 'text-muted-foreground', text: 'Unknown' })
+    expect(getStatusDisplay('')).toEqual({ color: 'text-muted-foreground', text: 'Unknown' })
+  })
+})
+
+describe('escapeCsvCell', () => {
+  it('handles nullish and numeric values without formula prefixing', () => {
+    expect(escapeCsvCell(null)).toBe('')
+    expect(escapeCsvCell(undefined)).toBe('')
+    expect(escapeCsvCell(72)).toBe('72')
+    expect(escapeCsvCell(-5)).toBe('-5')
+  })
+
+  it('neutralizes spreadsheet formula injection prefixes (=, +, -, @, \\t, \\r)', () => {
+    expect(escapeCsvCell('=SUM(A1:A2)')).toBe("'=SUM(A1:A2)")
+    expect(escapeCsvCell('+1+1')).toBe("'+1+1")
+    expect(escapeCsvCell('-1+1')).toBe("'-1+1")
+    expect(escapeCsvCell('@SUM(A1)')).toBe("'@SUM(A1)")
+    expect(escapeCsvCell('\tcmd')).toBe("'\tcmd")
+    expect(escapeCsvCell('\rcmd')).toBe('"\'\rcmd"')
+  })
+
+  it('applies RFC-4180 quoting for commas, double quotes, and newlines', () => {
+    expect(escapeCsvCell('beats, min')).toBe('"beats, min"')
+    expect(escapeCsvCell('say "hi"')).toBe('"say ""hi"""')
+    expect(escapeCsvCell('line1\nline2')).toBe('"line1\nline2"')
+    expect(escapeCsvCell('line1\r\nline2')).toBe('"line1\r\nline2"')
+    expect(escapeCsvCell('=cmd,"arg"')).toBe('"\'=cmd,""arg"""')
+  })
+
+  it('escapes formula-like or quoted fields inside buildVitalSignsCsv', () => {
+    const trickyReading: VitalSignRecord = {
+      id: 'hr-tricky',
+      user_id: 'user-1',
+      type: 'heart_rate',
+      value: 80,
+      diastolic: null,
+      unit: 'beats, "min"',
+      timestamp: '2026-06-29T09:00:00.000Z',
+      status: '=HYPERLINK("http://evil")',
+      created_at: '2026-06-29T09:00:00.000Z',
+    }
+    const csv = buildVitalSignsCsv([trickyReading], 'heart-rate')
+    expect(csv).toBe(
+      [
+        'Date,Timestamp,Value,Unit,Status',
+        'Jun 29,2026-06-29T09:00:00.000Z,80,"beats, ""min""","\'=HYPERLINK(""http://evil"")"',
+      ].join('\n')
+    )
   })
 })

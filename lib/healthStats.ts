@@ -116,6 +116,9 @@ export function formatDashboardStatValue(
   return String(reading.value)
 }
 
+/**
+ * Formats an ISO timestamp in UTC so chart labels and CSV exports are deterministic across timezones.
+ */
 export function formatShortDate(
   timestamp: string,
   format: 'month-day' | 'weekday' = 'month-day'
@@ -146,7 +149,7 @@ export function buildChartData(
   }))
 }
 
-function escapeCsvCell(raw: string | number | null | undefined): string {
+export function escapeCsvCell(raw: string | number | null | undefined): string {
   if (raw === null || raw === undefined) return ''
   let str = String(raw)
   // Neutralize spreadsheet formula injection for string values

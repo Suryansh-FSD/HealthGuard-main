@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { X, Download, TrendingUp, AlertCircle, RefreshCw } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -61,6 +61,13 @@ export function HealthStatsModal({
   const [isLogging, setIsLogging] = useState(false)
   const [logError, setLogError] = useState<string | null>(null)
   const [logNotice, setLogNotice] = useState<{ message: string; status: VitalStatus } | null>(null)
+
+  useEffect(() => {
+    setLogValue("")
+    setLogDiastolic("")
+    setLogError(null)
+    setLogNotice(null)
+  }, [isOpen, statType])
 
   const config = statType ? DASHBOARD_STAT_CONFIG[statType] : null
   const isBloodPressure = statType === "blood-pressure"
@@ -206,7 +213,7 @@ export function HealthStatsModal({
               <div className="h-64 bg-muted/30 rounded-lg p-4 flex items-center justify-center text-sm text-muted-foreground">
                 Loading saved readings...
               </div>
-            ) : error ? (
+            ) : error && chartData.length === 0 ? (
               <div className="h-64 bg-destructive/5 border border-destructive/30 rounded-lg p-4 flex flex-col items-center justify-center gap-3 text-center">
                 <div className="flex items-center gap-2 text-sm text-destructive">
                   <AlertCircle className="h-4 w-4" />
